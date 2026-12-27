@@ -4,5 +4,11 @@
     "value": 12.27,
     "cost": 5.39,
     "location": "Lidl"
+  },
+  {
+    "date": "2026-12-27",
+    "value": 66.66,
+    "cost": 33.33,
+    "location": "Kaufland"
   }
 ]
