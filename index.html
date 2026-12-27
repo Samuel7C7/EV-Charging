@@ -3,10 +3,147 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>EV Charging</title>
+  <title>EV Charging History</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 1.5rem 1rem 3rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin: 0 0 0.25rem;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin: 0 0 1.25rem;
+    }
+
+    .card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.5rem 1rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      padding: 0.75rem 0.5rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    th.num, td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 1.25rem 0;
+    }
+  </style>
 </head>
 <body>
-  <h1>Hello World!</h1>
-  <p>My GitHub Pages site is live.</p>
+  <div class="container">
+    <h1>EV Charging History</h1>
+    <p class="subtitle">Key 0 (Samuel) &middot; 0,34 € / kWh</p>
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th class="num">Total (kWh)</th>
+            <th class="num">Cost (€)</th>
+          </tr>
+        </thead>
+        <tbody id="table-body">
+          <tr>
+            <td colspan="3" class="empty">Loading data...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const PRICE_PER_KWH = 0.34;
+
+    fetch("./data/history.json", { cache: "no-store" })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((rows) => {
+        const tbody = document.getElementById("table-body");
+
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="3" class="empty">No entries yet.</td></tr>';
+          return;
+        }
+
+        const newestFirst = [...rows].reverse();
+        tbody.innerHTML = newestFirst
+          .map((r) => {
+            const kwh = Number(r.value) || 0;
+            const cost = kwh * PRICE_PER_KWH;
+            return `
+              <tr>
+                <td>${r.date}</td>
+                <td class="num">${kwh.toFixed(2).replace(".", ",")} kWh</td>
+                <td class="num">${cost.toFixed(2).replace(".", ",")} €</td>
+              </tr>
+            `;
+          })
+          .join("");
+      })
+      .catch((err) => {
+        document.getElementById("table-body").innerHTML =
+          `<tr><td colspan="3" class="empty">Could not load history.json (${err.message}).</td></tr>`;
+      });
+  </script>
 </body>
 </html>
