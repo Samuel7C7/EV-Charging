@@ -4,6 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>EV Charging History</title>
+  <link rel="icon" type="image/jpeg" href="./car.jpeg" />
+  <link rel="apple-touch-icon" href="./car.jpeg" />
+  <meta name="apple-mobile-web-app-title" content="EV Charging" />
   <style>
     :root {
       color-scheme: dark;
@@ -33,6 +36,20 @@
       margin: 0 auto;
     }
 
+    .header {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .header-text {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
     h1 {
       font-size: 1.4rem;
       font-weight: 600;
@@ -42,7 +59,16 @@
     .subtitle {
       font-size: 0.9rem;
       color: var(--muted);
-      margin: 0 0 1.25rem;
+      margin: 0;
+    }
+
+    .header-car {
+      height: 3.1rem;
+      width: auto;
+      object-fit: contain;
+      display: block;
+      align-self: center;
+      border-radius: 6px;
     }
 
     .stats {
@@ -126,8 +152,13 @@
 </head>
 <body>
   <div class="container">
-    <h1>EV Charging History</h1>
-    <p class="subtitle">Key 0 (Samuel) &middot; 0,34 € / kWh</p>
+    <div class="header">
+      <div class="header-text">
+        <h1>EV Charging History</h1>
+        <p class="subtitle">Key 0 (Samuel) &middot; 0,34 € / kWh</p>
+      </div>
+      <img src="./car.jpeg" alt="Car" class="header-car" />
+    </div>
 
     <div class="stats">
       <div class="stat-card">
@@ -145,7 +176,7 @@
         <thead>
           <tr>
             <th>Date</th>
-            <th class="num">Energy (kWh)</th>
+            <th class="num">Added (kWh)</th>
             <th class="num">Cost (€)</th>
           </tr>
         </thead>
