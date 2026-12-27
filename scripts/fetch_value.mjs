@@ -25,7 +25,22 @@ if (Number.isNaN(value)) {
 
 const filePath = "data/history.json";
 const history = JSON.parse(fs.readFileSync(filePath, "utf8"));
-const today = new Date().toISOString().slice(0, 10);
+
+const lastEntry = history[history.length - 1];
+const lastValue = lastEntry ? Number(lastEntry.value) : null;
+const hasChanged = lastValue === null || Math.abs(value - lastValue) >= 0.001;
+
+if (!hasChanged) {
+  console.log(`Energy unchanged (${value} kWh). Skipping history update.`);
+  process.exit(0);
+}
+
+const today = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Europe/Berlin",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+}).format(new Date());
 
 const existingIndex = history.findIndex((entry) => entry.date === today);
 const point = { date: today, value };
