@@ -135,7 +135,7 @@
       display: flex;
       align-items: flex-start;
       gap: 0.65rem;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.85rem;
     }
 
     .summary-icon {
@@ -160,14 +160,25 @@
       margin-top: 0.15rem;
     }
 
+    .summary-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+
+    .summary-metric-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.2rem;
+    }
+
     .summary-values {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 0.5rem;
       font-size: 1.15rem;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     .tabs {
@@ -310,9 +321,15 @@
             <div class="summary-sub">Key 0 (Samuel) &middot; 0,34 &euro;/kWh</div>
           </div>
         </div>
-        <div class="summary-values">
-          <span class="energy-text" id="home-kwh">0,00 kWh</span>
-          <span class="cost-text" id="home-cost">0,00 &euro;</span>
+        <div class="summary-metrics">
+          <div>
+            <div class="summary-metric-label">Energy</div>
+            <div class="summary-values energy-text" id="home-kwh">0,00 kWh</div>
+          </div>
+          <div>
+            <div class="summary-metric-label">Cost</div>
+            <div class="summary-values cost-text" id="home-cost">0,00 &euro;</div>
+          </div>
         </div>
       </div>
 
@@ -326,9 +343,15 @@
             <div class="summary-sub">Public / External</div>
           </div>
         </div>
-        <div class="summary-values">
-          <span class="energy-text" id="other-kwh">0,00 kWh</span>
-          <span class="cost-text" id="other-cost">0,00 &euro;</span>
+        <div class="summary-metrics">
+          <div>
+            <div class="summary-metric-label">Energy</div>
+            <div class="summary-values energy-text" id="other-kwh">0,00 kWh</div>
+          </div>
+          <div>
+            <div class="summary-metric-label">Cost</div>
+            <div class="summary-values cost-text" id="other-cost">0,00 &euro;</div>
+          </div>
         </div>
       </div>
     </div>
