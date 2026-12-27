@@ -43,6 +43,34 @@
       margin: 0 0 1.25rem;
     }
 
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .stat-card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.35rem;
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
     .card {
       background-color: var(--card);
       border: 1px solid var(--border);
@@ -91,12 +119,23 @@
     <h1>EV Charging History</h1>
     <p class="subtitle">Key 0 (Samuel) &middot; 0,34 € / kWh</p>
 
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-label">Total Energy</div>
+        <div class="stat-value" id="total-kwh">0,00 kWh</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Cost</div>
+        <div class="stat-value" id="total-cost">0,00 €</div>
+      </div>
+    </div>
+
     <div class="card">
       <table>
         <thead>
           <tr>
             <th>Date</th>
-            <th class="num">Total (kWh)</th>
+            <th class="num">Added (kWh)</th>
             <th class="num">Cost (€)</th>
           </tr>
         </thead>
@@ -112,6 +151,10 @@
   <script>
     const PRICE_PER_KWH = 0.34;
 
+    function formatDe(num) {
+      return Number(num).toFixed(2).replace(".", ",");
+    }
+
     fetch("./data/history.json", { cache: "no-store" })
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -119,25 +162,43 @@
       })
       .then((rows) => {
         const tbody = document.getElementById("table-body");
+        const totalKwhEl = document.getElementById("total-kwh");
+        const totalCostEl = document.getElementById("total-cost");
 
         if (!rows.length) {
+          totalKwhEl.textContent = "0,00 kWh";
+          totalCostEl.textContent = "0,00 €";
           tbody.innerHTML = '<tr><td colspan="3" class="empty">No entries yet.</td></tr>';
           return;
         }
 
-        const newestFirst = [...rows].reverse();
+        const latestTotalKwh = Math.max(0, Number(rows[rows.length - 1].value) || 0);
+        const latestTotalCost = latestTotalKwh * PRICE_PER_KWH;
+        totalKwhEl.textContent = `${formatDe(latestTotalKwh)} kWh`;
+        totalCostEl.textContent = `${formatDe(latestTotalCost)} €`;
+
+        const increments = rows.map((entry, idx) => {
+          const current = Number(entry.value) || 0;
+          const previous = idx === 0 ? current : (Number(rows[idx - 1].value) || 0);
+          const diff = Math.max(0, current - previous);
+          return {
+            date: entry.date,
+            addedKwh: diff,
+            addedCost: diff * PRICE_PER_KWH,
+          };
+        });
+
+        const newestFirst = [...increments].reverse();
         tbody.innerHTML = newestFirst
-          .map((r) => {
-            const kwh = Number(r.value) || 0;
-            const cost = kwh * PRICE_PER_KWH;
-            return `
+          .map(
+            (row) => `
               <tr>
-                <td>${r.date}</td>
-                <td class="num">${kwh.toFixed(2).replace(".", ",")} kWh</td>
-                <td class="num">${cost.toFixed(2).replace(".", ",")} €</td>
+                <td>${row.date}</td>
+                <td class="num">${formatDe(row.addedKwh)} kWh</td>
+                <td class="num">${formatDe(row.addedCost)} €</td>
               </tr>
-            `;
-          })
+            `
+          )
           .join("");
       })
       .catch((err) => {
