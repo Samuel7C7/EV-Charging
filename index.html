@@ -131,6 +131,24 @@
       padding: 0.95rem 1rem;
     }
 
+    .summary-card-link {
+      display: block;
+      color: inherit;
+      text-decoration: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .summary-card-link:hover,
+    .summary-card-link:focus-visible {
+      border-color: #58a6ff;
+      background-color: #1c222b;
+      outline: none;
+    }
+
+    .summary-card-link:active {
+      transform: scale(0.99);
+    }
+
     .summary-top {
       display: flex;
       align-items: flex-start;
@@ -333,14 +351,14 @@
         </div>
       </div>
 
-      <div class="summary-card">
+      <a class="summary-card summary-card-link" href="./add_other.html" title="Add external charging session">
         <div class="summary-top">
           <svg class="summary-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M7 2v4H4v2h3v5a5 5 0 0 0 4 4.9V21h2v-3.1A5 5 0 0 0 17 13V8h3V6h-3V2h-2v4H9V2H7Zm2 6h6v5a3 3 0 0 1-6 0V8Z" />
           </svg>
           <div>
-            <div class="summary-title">Other Locations</div>
-            <div class="summary-sub">Public / External</div>
+            <div class="summary-title">Other Locations &rsaquo;</div>
+            <div class="summary-sub">Public / External &middot; Tap to add</div>
           </div>
         </div>
         <div class="summary-metrics">
@@ -353,7 +371,7 @@
             <div class="summary-values cost-text" id="other-cost">0,00 &euro;</div>
           </div>
         </div>
-      </div>
+      </a>
     </div>
 
     <div class="tabs" role="tablist" aria-label="Filter charging sessions">
