@@ -1,1 +1,36 @@
+name: Daily API Fetch
 
+on:
+  schedule:
+    # Runs once a day at 23:59 Berlin time (handles CET/CEST automatically)
+    - cron: "59 23 * * *"
+      timezone: "Europe/Berlin"
+  workflow_dispatch: # Lets you run it manually from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Fetch and append value
+        env:
+          API_TOKEN: ${{ secrets.API_TOKEN }}
+          API_WB_SNR: ${{ secrets.API_WB_SNR }}
+        run: node scripts/fetch_value.mjs
+
+      - name: Commit updated history
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/history.json
+          git diff --cached --quiet || (git commit -m "Update daily EV charging history" && git push)
