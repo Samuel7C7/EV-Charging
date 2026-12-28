@@ -300,6 +300,29 @@
       .metric-value {
         font-size: 1.3rem;
       }
+
+      .card {
+        padding: 0.35rem 0.6rem;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      th, td {
+        padding: 0.7rem 0.3rem;
+        font-size: 0.82rem;
+      }
+
+      th {
+        font-size: 0.7rem;
+        letter-spacing: 0.03em;
+      }
+
+      .loc-cell {
+        gap: 0.3rem;
+      }
+
+      .unit-kwh {
+        display: none;
+      }
     }
   </style>
 </head>
@@ -358,7 +381,7 @@
           </svg>
           <div>
             <div class="summary-title">Other Locations &rsaquo;</div>
-            <div class="summary-sub">Public / External &middot; Tap to add</div>
+            <div class="summary-sub" id="other-sub">Public &middot; Tap to add</div>
           </div>
         </div>
         <div class="summary-metrics">
@@ -387,7 +410,7 @@
             <th>Date</th>
             <th>Location</th>
             <th class="num">Energy (kWh)</th>
-            <th class="num">Cost (&euro;)</th>
+            <th class="num">Cost</th>
           </tr>
         </thead>
         <tbody id="table-body">
@@ -453,7 +476,7 @@
                   <span>${escapeHtml(row.label)}</span>
                 </span>
               </td>
-              <td class="num">${formatDe(row.energy)} kWh</td>
+              <td class="num">${formatDe(row.energy)} <span class="unit-kwh">kWh</span></td>
               <td class="num">${formatDe(row.cost)} &euro;</td>
             </tr>
           `
@@ -490,13 +513,11 @@
         const homeRows = homeRaw.map((entry, idx) => {
           const current = Number(entry.value) || 0;
           const previous = idx === 0 ? current : (Number(homeRaw[idx - 1].value) || 0);
-
           const diff = idx === 0
             ? 0
             : current >= previous
-               ? current - previous
-               : current;
-          
+              ? current - previous
+              : current;
           const cost = diff * PRICE_PER_KWH;
 
           homeEnergy += diff;
@@ -548,6 +569,14 @@
 
         document.getElementById("other-kwh").textContent = `${formatDe(otherEnergy)} kWh`;
         document.getElementById("other-cost").textContent = `${formatDe(otherCost)} €`;
+
+        const otherAvgPrice = otherEnergy > 0 ? otherCost / otherEnergy : 0;
+        const otherSubEl = document.getElementById("other-sub");
+        if (otherEnergy > 0) {
+          otherSubEl.textContent = `Public · Ø ${formatDe(otherAvgPrice)} €/kWh · Tap to add`;
+        } else {
+          otherSubEl.textContent = "Public · Tap to add";
+        }
 
         document.getElementById("tab-all").textContent = `All (${allSessions.length} sessions)`;
 
