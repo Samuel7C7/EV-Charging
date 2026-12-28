@@ -490,7 +490,13 @@
         const homeRows = homeRaw.map((entry, idx) => {
           const current = Number(entry.value) || 0;
           const previous = idx === 0 ? current : (Number(homeRaw[idx - 1].value) || 0);
-          const diff = Math.max(0, current - previous);
+
+          const diff = idx === 0
+            ? 0
+            : current >= previous
+               ? current - previous
+               : current;
+          
           const cost = diff * PRICE_PER_KWH;
 
           homeEnergy += diff;
